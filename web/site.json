@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "name": "decaywatch",
+  "github": "https://github.com/SuperMarioYL/decaywatch",
+  "host": "decaywatch.lei6393.com",
+  "lang": { "primary": "zh", "toggle": true },
+  "accent": ["#e6a144", "#5E5CE6", "#34e5d0"],
+  "hero": {
+    "eyebrow": { "zh": "离线 · 不调模型 · 数据不出境", "en": "Offline · No model calls · Data stays local" },
+    "headline": {
+      "zh": "某个能力悄悄挂了 150 轮\nDecayWatch 在几分钟内拉响早停",
+      "en": "One capability silently broke for 150 turns\nDecayWatch raises the alarm within minutes"
+    },
+    "sub": {
+      "zh": "用 transcript 自带的成败信号，从早期 turn 基线每类能力成功率，在它跨过基线时拉响——而不是浪费下一个小时之后。",
+      "en": "It baselines per-capability success rates from early turns using the transcript's own pass/fail signal, and fires the moment a class crosses its baseline — not an hour later."
+    },
+    "command": "uv tool install decaywatch"
+  },
+  "advantages": [
+    {
+      "title": { "zh": "在它跨过基线的那一刻拉响", "en": "Fires the moment it crosses the baseline" },
+      "body": {
+        "zh": "不是等 agent 彻底跑废了才发现——是在某类能力刚从早期基线滑下去的几分钟内，你就收到告警。早停，止损，换路。",
+        "en": "Not after the agent has burned an hour failing — within minutes of a capability class dropping below its early-turn baseline, you get the alert. Stop early, cut losses, switch approach."
+      },
+      "chips": ["› 逐 turn 成败信号", "› 滑动窗口", "› 早停 exit 非零"]
+    },
+    {
+      "title": { "zh": "不猜——成败是 transcript 字段给的", "en": "No guessing — pass/fail comes from the transcript" },
+      "body": {
+        "zh": "不调模型去「推断能力」，不猜它变没变笨。每一步的成败就是 transcript 里写着的字段，整条流水线确定性、可复现。",
+        "en": "It never asks a model to 'infer capability' or guess whether it got dumber. Every step's pass/fail is a field already in the transcript — the whole pipeline is deterministic and reproducible."
+      },
+      "chips": ["› 确定性信号", "› 可复现", "› 零模型调用"]
+    },
+    {
+      "title": { "zh": "离线、单二进制、数据不出境", "en": "Offline, single binary, no data egress" },
+      "body": {
+        "zh": "一条命令安装，读本地 transcript 文件，全程不上云、不外发。信创内网、数据不出境的研发环境，第一次能像云端 runner 一样有人盯着 agent。",
+        "en": "One command to install, reads local transcript files, never touches the cloud or sends anything out. Air-gapped, data-sovereign dev environments can finally watch their agents like a cloud runner would."
+      },
+      "chips": ["› 本地运行", "› 无服务端", "› 信创友好"]
+    }
+  ],
+  "scene": { "kind": "mesh" },
+  "cta": {
+    "headline": { "zh": "今晚再挂一个长任务，这次有人盯着", "en": "Run that overnight agent again — this time something's watching" },
+    "sub": { "zh": "uv tool install decaywatch — 60 秒装好，读你已有的 transcript", "en": "uv tool install decaywatch — 60 seconds to install, reads the transcripts you already have" },
+    "button": { "zh": "查看 GitHub", "en": "View on GitHub" }
+  },
+  "footer": { "tag": { "zh": "MIT 开源 · 能力衰变哨兵", "en": "MIT open source · capability-decay sentinel" } }
+}
