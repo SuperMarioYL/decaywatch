@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "decaywatch"
+version = "0.1.0"
+description = "能力衰变哨兵 — baseline per-capability success and early-stop on agent-run decay."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+authors = [{ name = "SuperMarioYL" }]
+keywords = ["agents", "observability", "claude-code", "llm", "decay", "wilson", "ci"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "typer>=0.12,<1.0",
+    "rich>=13.7,<14.0",
+    "pydantic>=2.7,<3.0",
+    "pyyaml>=6.0,<7.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/SuperMarioYL/decaywatch"
+Repository = "https://github.com/SuperMarioYL/decaywatch"
+Issues = "https://github.com/SuperMarioYL/decaywatch/issues"
+
+[project.scripts]
+decaywatch = "decaywatch.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<9.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/decaywatch"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "config", "README.md", "LICENSE", "VERSION"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"

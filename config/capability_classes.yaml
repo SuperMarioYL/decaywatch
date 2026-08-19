@@ -1,0 +1,72 @@
+# DecayWatch capability-class taxonomy.
+#
+# Each entry maps a tool_use.name (and, optionally, a command regex for Bash)
+# to a capability class. Rules with a `command_regex` are matched first and win
+# over bare tool matches — so `Bash` running `pytest` becomes `test-run`,
+# not `exec`. Unmapped tools are ignored (they carry no baseline signal).
+#
+# Edit this file to match your harness's tool names; the CLI loads it
+# automatically when run from the repo root, or pass `--config <path>`.
+
+classes:
+  - class: test-run
+    match:
+      tool: Bash
+      command_regex: '\b(pytest|unittest|npm test|yarn test|cargo test|go test|jest|mocha|rspec)\b'
+
+  - class: file-mutation
+    match:
+      tool: Bash
+      command_regex: '\b(git (commit|push|add|merge|rebase)|chmod|chown|mv|rm|mkdir|cp)\b'
+
+  - class: exec
+    match:
+      tool: Bash
+
+  - class: file-mutation
+    match:
+      tool: Write
+
+  - class: file-mutation
+    match:
+      tool: Edit
+
+  - class: file-mutation
+    match:
+      tool: MultiEdit
+
+  - class: file-mutation
+    match:
+      tool: NotebookEdit
+
+  - class: file-read
+    match:
+      tool: Read
+
+  - class: file-read
+    match:
+      tool: Glob
+
+  - class: file-read
+    match:
+      tool: Grep
+
+  - class: file-read
+    match:
+      tool: LS
+
+  - class: file-read
+    match:
+      tool: TodoRead
+
+  - class: delegation
+    match:
+      tool: Task
+
+  - class: search
+    match:
+      tool: WebSearch
+
+  - class: search
+    match:
+      tool: WebFetch
