@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "fixture": "Two constructed 40-result JSONL traces: all successful versus 20 successful then 20 failed Bash results. Real watch CLI outputs are summarized with exit codes.",
+  "steps": [
+    {
+      "command": "python examples/presentation_demo.py",
+      "output": "[\n  {\n    \"input\": \"healthy\",\n    \"exit_code\": 0,\n    \"alerts\": []\n  },\n  {\n    \"input\": \"decayed\",\n    \"exit_code\": 1,\n    \"alerts\": [\n      {\n        \"capability_class\": \"exec\",\n        \"baseline_rate\": 1.0,\n        \"live_rate\": 0.95,\n        \"drop\": 0.050000000000000044,\n        \"fired_at_turn\": 20,\n        \"severity\": \"warning\"\n      }\n    ]\n  }\n]\n"
+    }
+  ]
+}

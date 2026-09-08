@@ -1,0 +1,94 @@
+{
+  "name": "DecayWatch",
+  "tagline": "See how tool outcomes change by capability.",
+  "architecture": {
+    "title": "Transcript outcomes to class alerts",
+    "nodes": [
+      {
+        "title": "JSONL transcript",
+        "detail": "Tool calls and results"
+      },
+      {
+        "title": "Adapter + mapper",
+        "detail": "Pair IDs and classify"
+      },
+      {
+        "title": "Early baseline",
+        "detail": "Known results per class"
+      },
+      {
+        "title": "Window detector",
+        "detail": "Wilson bound comparison"
+      },
+      {
+        "title": "Report",
+        "detail": "Curve, alert and exit code"
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ]
+    ]
+  },
+  "process": {
+    "title": "Compare two forty-result traces",
+    "steps": [
+      {
+        "title": "Create inputs",
+        "detail": "Healthy and decayed traces"
+      },
+      {
+        "title": "Read baseline",
+        "detail": "First 20 outcomes succeed"
+      },
+      {
+        "title": "Inspect windows",
+        "detail": "Later exec results fail"
+      },
+      {
+        "title": "Report statuses",
+        "detail": "Healthy 0; decayed 1"
+      }
+    ],
+    "result": "Constructed trace; first exec warning at turn 20."
+  },
+  "integrations": {
+    "title": "Local analysis and external checks",
+    "items": [
+      {
+        "title": "JSONL",
+        "detail": "Transcript input"
+      },
+      {
+        "title": "YAML",
+        "detail": "Capability classes"
+      },
+      {
+        "title": "Rich / JSON",
+        "detail": "Human and machine output"
+      },
+      {
+        "title": "Exit status",
+        "detail": "External scheduler signal"
+      }
+    ]
+  }
+}

@@ -1,53 +1,229 @@
 {
-  "schema": 1,
-  "name": "decaywatch",
+  "schema": 3,
+  "name": "DecayWatch",
   "github": "https://github.com/SuperMarioYL/decaywatch",
   "host": "decaywatch.lei6393.com",
-  "lang": { "primary": "zh", "toggle": true },
-  "accent": ["#e6a144", "#5E5CE6", "#34e5d0"],
+  "palette": "auto",
+  "lang": {
+    "primary": "zh",
+    "toggle": true
+  },
+  "meta": {
+    "visual_profile": "neon-particle",
+    "demo_source": "docs/demo-results.json",
+    "implementation_version": "0.1.0"
+  },
   "hero": {
-    "eyebrow": { "zh": "离线 · 不调模型 · 数据不出境", "en": "Offline · No model calls · Data stays local" },
+    "eyebrow": {
+      "zh": "运行记录 · 按能力比较",
+      "en": "RUN RECORDS · CAPABILITY COMPARISON"
+    },
     "headline": {
-      "zh": "某个能力悄悄挂了 150 轮\nDecayWatch 在几分钟内拉响早停",
-      "en": "One capability silently broke for 150 turns\nDecayWatch raises the alarm within minutes"
+      "zh": "同一个能力，\n前后表现有没有变？",
+      "en": "Track the same capability.\nSpot a changing outcome."
     },
     "sub": {
-      "zh": "用 transcript 自带的成败信号，从早期 turn 基线每类能力成功率，在它跨过基线时拉响——而不是浪费下一个小时之后。",
-      "en": "It baselines per-capability success rates from early turns using the transcript's own pass/fail signal, and fires the moment a class crosses its baseline — not an hour later."
+      "zh": "DecayWatch 读取编码 Agent 的 JSONL 记录，按能力类别比较早期成功基线与后续窗口，并输出变化曲线、告警和可用于外部检查的退出码。",
+      "en": "DecayWatch reads coding-agent JSONL records, compares early success baselines with later windows by capability class, and emits curves, alerts and exit codes for external checks."
     },
-    "command": "uv tool install decaywatch"
+    "href": "#quickstart",
+    "cta": {
+      "zh": "运行示例",
+      "en": "Run the example"
+    },
+    "ctaGithub": {
+      "zh": "查看源码",
+      "en": "View source"
+    }
+  },
+  "scene": {
+    "kind": "neon-graph",
+    "fallback": "/assets/presentation/scene-dark.svg",
+    "fallbackLight": "/assets/presentation/scene-light.svg",
+    "caption": {
+      "zh": "把工具结果的变化按类看清",
+      "en": "See how tool outcomes change by capability."
+    }
   },
   "advantages": [
     {
-      "title": { "zh": "在它跨过基线的那一刻拉响", "en": "Fires the moment it crosses the baseline" },
-      "body": {
-        "zh": "不是等 agent 彻底跑废了才发现——是在某类能力刚从早期基线滑下去的几分钟内，你就收到告警。早停，止损，换路。",
-        "en": "Not after the agent has burned an hour failing — within minutes of a capability class dropping below its early-turn baseline, you get the alert. Stop early, cut losses, switch approach."
+      "title": {
+        "zh": "按能力分开看",
+        "en": "Inspect separate classes"
       },
-      "chips": ["› 逐 turn 成败信号", "› 滑动窗口", "› 早停 exit 非零"]
+      "body": {
+        "zh": "执行与文件读取可建立各自基线，避免只看整次运行总数。",
+        "en": "Execution and file-reading outcomes can have their own baselines."
+      }
     },
     {
-      "title": { "zh": "不猜——成败是 transcript 字段给的", "en": "No guessing — pass/fail comes from the transcript" },
-      "body": {
-        "zh": "不调模型去「推断能力」，不猜它变没变笨。每一步的成败就是 transcript 里写着的字段，整条流水线确定性、可复现。",
-        "en": "It never asks a model to 'infer capability' or guess whether it got dumber. Every step's pass/fail is a field already in the transcript — the whole pipeline is deterministic and reproducible."
+      "title": {
+        "zh": "保留窗口依据",
+        "en": "Keep the window basis"
       },
-      "chips": ["› 确定性信号", "› 可复现", "› 零模型调用"]
+      "body": {
+        "zh": "曲线保留 turn、成功率、Wilson 下界及窗口样本数。",
+        "en": "Curves retain turn, success rate, Wilson lower bound and window count."
+      }
     },
     {
-      "title": { "zh": "离线、单二进制、数据不出境", "en": "Offline, single binary, no data egress" },
-      "body": {
-        "zh": "一条命令安装，读本地 transcript 文件，全程不上云、不外发。信创内网、数据不出境的研发环境，第一次能像云端 runner 一样有人盯着 agent。",
-        "en": "One command to install, reads local transcript files, never touches the cloud or sends anything out. Air-gapped, data-sovereign dev environments can finally watch their agents like a cloud runner would."
+      "title": {
+        "zh": "输出可被程序消费",
+        "en": "Emit machine-readable results"
       },
-      "chips": ["› 本地运行", "› 无服务端", "› 信创友好"]
+      "body": {
+        "zh": "JSON 与退出码可进入现有检查流程。",
+        "en": "JSON and exit status fit existing checking workflows."
+      }
     }
   ],
-  "scene": { "kind": "mesh" },
-  "cta": {
-    "headline": { "zh": "今晚再挂一个长任务，这次有人盯着", "en": "Run that overnight agent again — this time something's watching" },
-    "sub": { "zh": "uv tool install decaywatch — 60 秒装好，读你已有的 transcript", "en": "uv tool install decaywatch — 60 seconds to install, reads the transcripts you already have" },
-    "button": { "zh": "查看 GitHub", "en": "View on GitHub" }
+  "story": {
+    "intro": {
+      "title": {
+        "zh": "把工具结果的变化按类看清",
+        "en": "See how tool outcomes change by capability."
+      },
+      "body": {
+        "zh": "整次运行成功与否容易掩盖某一种工具结果持续变差。按工具用途分类后，可以单独观察执行、读文件或测试的结果变化。DecayWatch 使用记录中的 is_error 信号，不通过模型猜测能力，也不把告警解释成模型能力衰退的因果证明。",
+        "en": "A run-level result can hide deterioration in one class of tool outcomes. Grouping by purpose lets you inspect execution, file-reading or test results separately. DecayWatch uses recorded is_error signals without a model judge; an alert does not establish a causal decline in model capability."
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "zh": "从输入到结果",
+          "en": "From input to result"
+        },
+        "body": {
+          "zh": "脚本创建两份各 40 个 Bash 结果的构造记录。健康输入全部成功，watch 退出 0；另一份在 20 次成功后开始失败，watch 退出 1，并在零起始 turn 20 首次发出 exec warning。脚本验证这两个预期退出码后自身退出 0。",
+          "en": "The script creates two constructed traces with forty Bash outcomes each. All-successful input makes watch exit zero. The other input fails after twenty successes: watch exits one and first emits an exec warning at zero-based turn 20. The script itself exits zero after checking both expected statuses."
+        },
+        "image": {
+          "light": "/assets/presentation/process-light.svg",
+          "dark": "/assets/presentation/process-dark.svg",
+          "alt": {
+            "zh": "从输入到结果",
+            "en": "From input to result"
+          }
+        }
+      },
+      {
+        "title": {
+          "zh": "实现中的分工",
+          "en": "How the implementation fits together"
+        },
+        "body": {
+          "zh": "ClaudeCodeAdapter 按 tool_use_id 配对调用与结果，CapabilityMapper 将工具名和可选命令正则映射到类。baseline 取各类前 k 个已知结果，decay 计算滑窗与 Wilson 下界，report 输出 Rich 或 JSON。watch 当前一次读取文件并计算整条曲线，不持续 tail，也不会直接停止外部 Agent。",
+          "en": "ClaudeCodeAdapter pairs tool calls and results by tool_use_id. CapabilityMapper maps tool names and optional command patterns to classes. baseline uses each class’s first k known outcomes; decay computes windows and Wilson lower bounds; report renders Rich or JSON. watch currently reads the file once and computes its curve; it does not continuously tail or directly stop an external agent."
+        },
+        "image": {
+          "light": "/assets/presentation/architecture-light.svg",
+          "dark": "/assets/presentation/architecture-dark.svg",
+          "alt": {
+            "zh": "实现中的分工",
+            "en": "How the implementation fits together"
+          }
+        }
+      },
+      {
+        "title": {
+          "zh": "接入现有工作流",
+          "en": "Connect existing workflows"
+        },
+        "body": {
+          "zh": "DecayWatch 读取编码 Agent 的 JSONL 记录，按能力类别比较早期成功基线与后续窗口，并输出变化曲线、告警和可用于外部检查的退出码。",
+          "en": "DecayWatch reads coding-agent JSONL records, compares early success baselines with later windows by capability class, and emits curves, alerts and exit codes for external checks."
+        },
+        "image": {
+          "light": "/assets/presentation/integrations-light.svg",
+          "dark": "/assets/presentation/integrations-dark.svg",
+          "alt": {
+            "zh": "接入现有工作流",
+            "en": "Connect existing workflows"
+          }
+        }
+      }
+    ],
+    "details": [
+      {
+        "title": {
+          "zh": "配置与边界",
+          "en": "Configuration and limits"
+        },
+        "body": {
+          "zh": "watch 当前是一次性文件分析，不是常驻监控或自动停止 Agent 的服务。",
+          "en": "watch is currently one-shot file analysis, not a continuous monitor or agent-stopping service."
+        }
+      }
+    ]
   },
-  "footer": { "tag": { "zh": "MIT 开源 · 能力衰变哨兵", "en": "MIT open source · capability-decay sentinel" } }
+  "demo": {
+    "title": {
+      "zh": "运行自带示例",
+      "en": "Run the supplied example"
+    },
+    "note": {
+      "zh": "v0.1.0 的真实 CLI 检测结果。JSON 是脚本从两个 watch 响应提取的告警与退出码；样例不证明真实长运行的告警准确率。",
+      "en": "Real v0.1.0 CLI detection results. The script extracts alerts and exit codes from two watch responses; this fixture does not measure alert accuracy on real long-running sessions."
+    },
+    "source": "https://github.com/SuperMarioYL/decaywatch/blob/main/docs/demo-results.json",
+    "steps": [
+      {
+        "label": {
+          "zh": "运行 1",
+          "en": "Run 1"
+        },
+        "body": {
+          "zh": "脚本创建两份各 40 个 Bash 结果的构造记录。健康输入全部成功，watch 退出 0；另一份在 20 次成功后开始失败，watch 退出 1，并在零起始 turn 20 首次发出 exec warning。脚本验证这两个预期退出码后自身退出 0。",
+          "en": "The script creates two constructed traces with forty Bash outcomes each. All-successful input makes watch exit zero. The other input fails after twenty successes: watch exits one and first emits an exec warning at zero-based turn 20. The script itself exits zero after checking both expected statuses."
+        },
+        "image": "/assets/presentation/demo-0-light.svg",
+        "imageDark": "/assets/presentation/demo-0-dark.svg",
+        "command": "python examples/presentation_demo.py",
+        "output": "[\n  {\n    \"input\": \"healthy\",\n    \"exit_code\": 0,\n    \"alerts\": []\n  },\n  {\n    \"input\": \"decayed\",\n    \"exit_code\": 1,\n    \"alerts\": [\n      {\n        \"capability_class\": \"exec\",\n        \"baseline_rate\": 1.0,\n        \"live_rate\": 0.95,\n        \"drop\": 0.050000000000000044,\n        \"fired_at_turn\": 20,\n        \"severity\": \"warning\"\n      }\n    ]\n  }\n]\n"
+      }
+    ]
+  },
+  "quickstart": {
+    "title": {
+      "zh": "运行完整示例",
+      "en": "Run the complete example"
+    },
+    "body": {
+      "zh": "需要 Python 3.12+。安装依赖可能联网，解析和示例运行不调用模型或外部服务。",
+      "en": "Requires Python 3.12+. Installing dependencies may need network access; parsing and the demo call no model or external service."
+    },
+    "steps": [
+      {
+        "title": {
+          "zh": "准备环境",
+          "en": "Prepare the environment"
+        },
+        "code": "git clone https://github.com/SuperMarioYL/decaywatch.git\ncd decaywatch\npython3 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -e ."
+      },
+      {
+        "title": {
+          "zh": "运行本地示例",
+          "en": "Run the local example"
+        },
+        "code": "python examples/presentation_demo.py"
+      }
+    ]
+  },
+  "limitations": [
+    {
+      "zh": "watch 当前是一次性文件分析，不是常驻监控或自动停止 Agent 的服务。",
+      "en": "watch is currently one-shot file analysis, not a continuous monitor or agent-stopping service."
+    },
+    {
+      "zh": "is_error 是工具结果信号，不代表任务语义成功或模型能力的完整测量。",
+      "en": "is_error is a tool-result signal, not complete measurement of task success or model ability."
+    }
+  ],
+  "footer": {
+    "tag": {
+      "zh": "Python 3.12+ · MIT",
+      "en": "Python 3.12+ · MIT"
+    }
+  }
 }
