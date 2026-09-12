@@ -58,11 +58,20 @@ The script creates two constructed traces with forty Bash outcomes each. All-suc
 ```bash
 decaywatch baseline tests/fixtures/decayed.jsonl --json
 decaywatch watch tests/fixtures/decayed.jsonl --json
+decaywatch guard tests/fixtures/decayed.jsonl
 decaywatch watch session.jsonl --k 30 --window 30 --margin 0.10
 decaywatch baseline session.jsonl --output baseline.json
 ```
 
-watch returns one for an alert; insufficient samples can also return one, so inspect the JSON/message. Your CI or scheduler can consume the status, but stopping another process belongs to that integration. watch recomputes baselines from its input rather than loading a previous baseline output file.
+Exit-code contract (shared by baseline / watch / guard):
+
+| exit code | Meaning |
+|---|---|
+| 0 | Judged healthy: no capability class decayed past its baseline |
+| 1 | Decay verdict: at least one class fired an early-stop alert |
+| 2 | Cannot judge: no class met the minimum sample, or bad input/config |
+
+watch and guard return 1 when an alert fires and 2 when they cannot judge — the two cases no longer share one code. guard is the CI gatekeeper command: under GitHub Actions (`GITHUB_ACTIONS=true`) it also emits `::error ::DecayWatch: ...` annotations so alerts render inline on the run page. Your CI or scheduler can consume the status; stopping another process belongs to that integration. watch and guard recompute baselines from their input rather than loading a previous baseline output file.
 
 ## Capabilities and integrations
 
@@ -72,7 +81,7 @@ watch returns one for an alert; insufficient samples can also return one, so ins
 | Classification | Tool name and optional Bash command_regex |
 | Baseline/curve | Known outcomes and per-class Wilson lower bounds |
 | Output | Rich tables, JSON, files and exit status |
-| External scheduling | Invoke the CLI and interpret its result |
+| External scheduling | `decaywatch guard` CI gatekeeper command (0/1/2 exit codes + GitHub Actions annotations) |
 
 <picture>
   <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/presentation/integrations-mobile-dark.svg">
@@ -106,7 +115,8 @@ Real v0.1.0 CLI detection results. The script extracts alerts and exit codes fro
 
 - [x] Tool/result pairing and capability classes.
 - [x] Early baselines, windows, JSON alerts and exit codes.
-- [ ] Continuous monitoring and external early-stop integration.
+- [x] External early-stop integration: the `decaywatch guard` CI gate (0/1/2 exit codes + GitHub Actions annotations).
+- [ ] Continuous monitoring of a running session (today it reads the finished transcript).
 - [ ] More transcript adapters and cross-run aggregation.
 
 Hosted dashboards and paid services are not implemented.

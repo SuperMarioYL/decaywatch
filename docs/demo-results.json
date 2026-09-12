@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "fixture": "Two constructed 40-result JSONL traces: all successful versus 20 successful then 20 failed Bash results. Real watch CLI outputs are summarized with exit codes.",
   "steps": [
     {

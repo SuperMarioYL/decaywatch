@@ -11,7 +11,7 @@
   "meta": {
     "visual_profile": "neon-particle",
     "demo_source": "docs/demo-results.json",
-    "implementation_version": "0.1.0"
+    "implementation_version": "0.2.0"
   },
   "hero": {
     "eyebrow": {
@@ -72,8 +72,8 @@
         "en": "Emit machine-readable results"
       },
       "body": {
-        "zh": "JSON 与退出码可进入现有检查流程。",
-        "en": "JSON and exit status fit existing checking workflows."
+        "zh": "JSON 与退出码可进入现有检查流程；guard 守门命令提供 0/1/2 退出码与 GitHub Actions 注记。",
+        "en": "JSON and exit status fit existing checking workflows; the guard command adds 0/1/2 exit codes and GitHub Actions annotations."
       }
     }
   ],

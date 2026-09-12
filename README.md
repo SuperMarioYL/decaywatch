@@ -58,11 +58,20 @@ python examples/presentation_demo.py
 ```bash
 decaywatch baseline tests/fixtures/decayed.jsonl --json
 decaywatch watch tests/fixtures/decayed.jsonl --json
+decaywatch guard tests/fixtures/decayed.jsonl
 decaywatch watch session.jsonl --k 30 --window 30 --margin 0.10
 decaywatch baseline session.jsonl --output baseline.json
 ```
 
-发现告警时 watch 返回 1；样本不足也可能返回 1，应同时检查 JSON/消息。输出退出码可由你的 CI 或调度器消费，自动终止其他进程需要接入方实现。watch 会从当前输入重新计算基线，不读取前一次 baseline 输出文件。
+退出码契约（baseline / watch / guard 一致）：
+
+| exit code | 含义 |
+|---|---|
+| 0 | 判定健康：没有能力类跌破基线 |
+| 1 | 判定衰变：至少一类触发早停告警 |
+| 2 | 无法判定：无类达到最小样本，或输入/配置错误 |
+
+发现告警时 watch/guard 返回 1；样本不足或输入错误返回 2，两类结果不再混用同一退出码。guard 是 CI 守门命令：在 GitHub Actions（`GITHUB_ACTIONS=true`）下额外输出 `::error ::DecayWatch: ...` 注记，告警内联显示在运行页。退出码可由你的 CI 或调度器消费，自动终止其他进程需要接入方实现。watch/guard 会从当前输入重新计算基线，不读取前一次 baseline 输出文件。
 
 ## 能力与集成
 
@@ -72,7 +81,7 @@ decaywatch baseline session.jsonl --output baseline.json
 | 分类 | 工具名；Bash 可用 command_regex |
 | 基线/曲线 | 每类已知结果与 Wilson 下界 |
 | 输出 | Rich 表格、JSON、文件和退出码 |
-| 外部调度 | 调用 CLI 并解释结果 |
+| 外部调度 | `decaywatch guard` CI 守门命令（0/1/2 退出码 + GitHub Actions 注记） |
 
 <picture>
   <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/presentation/integrations-mobile-dark.svg">
@@ -106,7 +115,8 @@ v0.1.0 的真实 CLI 检测结果。JSON 是脚本从两个 watch 响应提取�
 
 - [x] 调用/结果配对与能力分类。
 - [x] 早期基线、滑窗、JSON 告警及退出码。
-- [ ] 持续监视和外部早停集成。
+- [x] 外部早停集成：`decaywatch guard` CI 守门（0/1/2 退出码 + GitHub Actions 注记）。
+- [ ] 持续监视运行中的会话（当前为事后读取完整 transcript）。
 - [ ] 更多 transcript adapter 与跨运行汇总。
 
 托管看板和付费服务不是当前实现。
