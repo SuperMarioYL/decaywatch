@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "decaywatch"
-version = "0.1.0"
+version = "0.2.0"
 description = "能力衰变哨兵 — baseline per-capability success and early-stop on agent-run decay."
 readme = "README.md"
 license = "MIT"

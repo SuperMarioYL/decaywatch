@@ -49,6 +49,10 @@ class ClaudeCodeAdapter(BaseAdapter):
                 if content is None:
                     continue
                 for block in content:
+                    if not isinstance(block, dict):
+                        # Plain-string content items are schema-legal and carry
+                        # no tool signal — skip instead of crashing on .get.
+                        continue
                     btype = block.get("type")
                     if btype == "tool_use":
                         tool_id = block.get("id")

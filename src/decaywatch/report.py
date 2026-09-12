@@ -121,10 +121,17 @@ def baselines_to_json(baselines: list[Baseline]) -> str:
     )
 
 
-def decay_to_json(curves: list[DecayCurve], alerts: list[DecayAlert]) -> str:
+def decay_to_json(
+    curves: list[DecayCurve],
+    alerts: list[DecayAlert],
+    reason: str | None = None,
+) -> str:
+    """Verdict payload for watch/guard; ``reason`` explains a cannot-judge result."""
     payload = {
         "curves": [c.model_dump() for c in curves],
         "alerts": [a.model_dump() for a in alerts],
         "alert_fired": bool(alerts),
     }
+    if reason is not None:
+        payload["reason"] = reason
     return json.dumps(payload, indent=2, ensure_ascii=False)

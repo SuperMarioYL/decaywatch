@@ -116,7 +116,10 @@ def load_mapper(config_path: Path | None = None) -> CapabilityMapper:
     """Load a mapper from yaml, falling back to the bundled default.
 
     Resolution order: explicit ``config_path`` -> ``config/capability_classes.yaml``
-    in the current dir -> ``DEFAULT_TAXONOMY``.
+    in the current dir -> ``DEFAULT_TAXONOMY``. A candidate file that exists but
+    cannot be parsed raises ``ValueError`` carrying the config path — a
+    hand-edited taxonomy is user input the CLI must fail on cleanly, not a
+    traceback.
     """
     candidates: list[Path] = []
     if config_path is not None:
@@ -127,9 +130,19 @@ def load_mapper(config_path: Path | None = None) -> CapabilityMapper:
 
     for path in candidates:
         if path.is_file():
-            data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            try:
+                data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            except yaml.YAMLError as exc:
+                raise ValueError(f"{path}: invalid YAML: {exc}") from exc
+            if not isinstance(data, dict):
+                raise ValueError(f"{path}: expected a top-level mapping with a 'classes' list")
             records = data.get("classes", [])
+            if not isinstance(records, list):
+                raise ValueError(f"{path}: 'classes' must be a list of rules")
             if records:
-                return CapabilityMapper(rules=_rules_from_records(records))
+                try:
+                    return CapabilityMapper(rules=_rules_from_records(records))
+                except (re.error, KeyError, ValueError, AttributeError, TypeError) as exc:
+                    raise ValueError(f"{path}: invalid class rule: {exc}") from exc
             break
     return default_mapper()
